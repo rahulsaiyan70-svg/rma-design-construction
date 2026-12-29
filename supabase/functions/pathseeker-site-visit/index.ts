@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.8";
 
 const REQUEST_ID = "RMA-SV-PSIS-27";
+const REQUEST_ID_28 = "RMA-SV-PSIS-28";
 const CLIENT_NAME = "Path Seeker International School";
 const SITE_VISIT_SERVICE = "Path Seeker Site Visit Request";
 const REPORT_TEXT = [
@@ -24,6 +25,32 @@ const REPORT_TEXT = [
   "",
   "ENGINEER'S REMARKS:",
   "The construction work observed during the visit was found to be satisfactory. The work was progressing properly, and everything was satisfactory up to the date of inspection.",
+].join("\n");
+const REPORT_TEXT_28 = [
+  "RMA DESIGN & CONSTRUCTION",
+  "SITE VISIT REPORT — 20 DECEMBER 2026",
+  "Project: Pathseeker International School",
+  "Date: Sunday, 20 December 2026",
+  "Status: Completed",
+  "Site Visit Number: 28",
+  "",
+  "SITE VISIT OBSERVATIONS:",
+  "During my visit, I observed that the RCC columns had been constructed up to an approximate height of 9 feet.",
+  "Beam shuttering work was in progress, being carried out by the shuttering team, in preparation for the next stage of column and beam casting.",
+  "I also inspected the lift well and the staircases provided on both sides of the building.",
+  "The overall execution and workmanship observed in these areas were very good.",
+  "",
+  "MEETING AND DISCUSSION:",
+  "During the visit, I met with the project contractor and the school's Administrative Officer (AO Sir).",
+  "We discussed the ongoing progress and various aspects of the project.",
+  "",
+  "OVERALL SITE ASSESSMENT:",
+  "The overall progress of the project was found to be very satisfactory.",
+  "The structural work inspected during the visit, including the columns, beam shuttering, lift well and staircases, was satisfactory.",
+  "The work is progressing well.",
+  "",
+  "PHOTOGRAPHIC DOCUMENTATION:",
+  "A few photographs were captured during the visit to document the ongoing construction progress and site conditions.",
 ].join("\n");
 
 const allowedOrigins = new Set([
@@ -93,7 +120,9 @@ serve(async (req) => {
     return respond(req, { error: "A valid JSON request body is required." }, 400);
   }
   const action = payload.action;
-  if (action !== "read_visit_27" && action !== "publish_visit_27" && action !== "save_uploaded_report") {
+  if (action !== "read_visit_27" && action !== "publish_visit_27" &&
+      action !== "read_visit_28" && action !== "publish_visit_28" &&
+      action !== "save_uploaded_report") {
     return respond(req, { error: "Unsupported site visit action." }, 400);
   }
 
@@ -121,6 +150,32 @@ serve(async (req) => {
       const saved = visit.scheduled_date === "2026-11-17" &&
         visit.status?.toLowerCase() === "completed" &&
         visit.visit_notes === REPORT_TEXT;
+      return respond(req, { saved, mismatch: !saved });
+    }
+
+    if (action === "read_visit_28") {
+      const { data: booking, error: bookingError } = await supabase
+        .from("bookings")
+        .select("id, client_name, service_type")
+        .eq("request_id", REQUEST_ID_28)
+        .eq("client_user_id", authData.user.id)
+        .maybeSingle();
+
+      if (bookingError) throw bookingError;
+      if (!booking || !isExpectedBooking(booking)) return respond(req, { saved: false });
+
+      const { data: visit, error: visitError } = await supabase
+        .from("site_visits")
+        .select("scheduled_date, status, visit_notes")
+        .eq("booking_id", booking.id)
+        .maybeSingle();
+
+      if (visitError) throw visitError;
+      if (!visit) return respond(req, { saved: false });
+
+      const saved = visit.scheduled_date === "2026-12-20" &&
+        visit.status?.toLowerCase() === "completed" &&
+        visit.visit_notes === REPORT_TEXT_28;
       return respond(req, { saved, mismatch: !saved });
     }
 
@@ -201,10 +256,27 @@ serve(async (req) => {
       });
     }
 
+    const selectedRequestId = action === "publish_visit_28" ? REQUEST_ID_28 : REQUEST_ID;
+    const selectedFields = action === "publish_visit_28"
+      ? {
+          scheduled_date: "2026-12-20",
+          status: "completed",
+          visit_notes: REPORT_TEXT_28,
+          completed_at: "2026-12-20T00:00:00+05:30",
+          updated_at: new Date().toISOString(),
+        }
+      : {
+          scheduled_date: "2026-11-17",
+          status: "completed",
+          visit_notes: REPORT_TEXT,
+          completed_at: "2026-11-17T00:00:00+05:30",
+          updated_at: new Date().toISOString(),
+        };
+
     const { data: booking, error: bookingError } = await supabase
       .from("bookings")
       .select("id, client_name, service_type, client_user_id")
-      .eq("request_id", REQUEST_ID)
+      .eq("request_id", selectedRequestId)
       .maybeSingle();
 
     if (bookingError) throw bookingError;
@@ -212,13 +284,7 @@ serve(async (req) => {
       return respond(req, { error: "The verified Pathseeker site-visit booking was not found or is not linked to its client account." }, 409);
     }
 
-    const fields = {
-      scheduled_date: "2026-11-17",
-      status: "completed",
-      visit_notes: REPORT_TEXT,
-      completed_at: "2026-11-17T00:00:00+05:30",
-      updated_at: new Date().toISOString(),
-    };
+    const fields = selectedFields;
     const { data: existingVisit, error: existingError } = await supabase
       .from("site_visits")
       .select("id")
@@ -265,7 +331,7 @@ serve(async (req) => {
       }
     }
 
-    return respond(req, { saved: true, request_id: REQUEST_ID });
+    return respond(req, { saved: true, request_id: selectedRequestId });
   } catch (error) {
     console.error("Pathseeker site visit operation failed:", error);
     return respond(req, { error: "Supabase could not complete the site visit operation." }, 500);
