@@ -5276,24 +5276,7 @@ async function pathSeekerFunctionErrorMessage(error){
 }
 window.pathSeekerFunctionErrorMessage = pathSeekerFunctionErrorMessage;
 
-function setPathSeekerSiteVisit27SaveStatus(status){
-  const messages = {
-    pending: 'Checking the Supabase visit record…',
-    saved: 'Report verified in the Supabase site visit record.',
-    not_saved: 'The report is shown here, but no matching saved Supabase record was found.',
-    error: 'The report is shown here, but Supabase could not confirm the record. Please contact RMA.'
-  };
-  window.pathSeekerSiteVisit27SaveStatus = status;
-  const element = document.getElementById('psSiteVisit27SaveStatus');
-  if(element){
-    element.textContent = messages[status];
-    element.setAttribute('role', status === 'error' ? 'alert' : 'status');
-    element.style.color = status === 'error' ? '#9b1c1c' : '#31564a';
-  }
-}
-
 async function loadPathSeekerSiteVisit27(userId){
-  setPathSeekerSiteVisit27SaveStatus('pending');
   try {
     if(!userId) throw new Error('Authenticated Path Seeker user ID is required.');
     const {data, error} = await supabaseClient.functions.invoke('pathseeker-site-visit', {
@@ -5301,41 +5284,28 @@ async function loadPathSeekerSiteVisit27(userId){
     });
     if(error) throw new Error(await pathSeekerFunctionErrorMessage(error));
     if(data?.saved === true){
-      setPathSeekerSiteVisit27SaveStatus('saved');
     }else if(data?.mismatch){
       throw new Error('The saved site visit does not match the published report.');
     }else{
-      setPathSeekerSiteVisit27SaveStatus('not_saved');
     }
   } catch(readErr){
     console.error('Path Seeker Site Visit 27 read failed:', readErr);
-    setPathSeekerSiteVisit27SaveStatus('error');
   }
 }
 window.loadPathSeekerSiteVisit27 = loadPathSeekerSiteVisit27;
 
 async function loadPathSeekerSiteVisit28(userId){
-  const element = document.getElementById('psSiteVisit28SaveStatus');
-  if(element){
-    element.textContent = 'Checking the Supabase visit record…';
-    element.setAttribute('role','status');
-  }
   try {
     if(!userId) throw new Error('Authenticated Path Seeker user ID is required.');
     const {data, error} = await supabaseClient.functions.invoke('pathseeker-site-visit', {
       body: {action: 'read_visit_28'}
     });
     if(error) throw new Error(await pathSeekerFunctionErrorMessage(error));
-    if(data?.saved === true){
-      if(element){element.textContent='Report verified in the Supabase site visit record.';element.style.color='#31564a';}
-    }else if(data?.mismatch){
+    if(data?.saved !== true && data?.mismatch){
       throw new Error('The saved site visit does not match the published report.');
-    }else{
-      if(element){element.textContent='The report is shown here, but no matching saved Supabase record was found.';element.style.color='#31564a';}
     }
   } catch(readErr){
     console.error('Path Seeker Site Visit 28 read failed:', readErr);
-    if(element){element.textContent='The report is shown here, but Supabase could not confirm the record. Please contact RMA.';element.setAttribute('role','alert');element.style.color='#9b1c1c';}
   }
 }
 window.loadPathSeekerSiteVisit28 = loadPathSeekerSiteVisit28;
@@ -5350,13 +5320,11 @@ async function publishPathSeekerSiteVisit27(){
     });
     if(error) throw new Error(await pathSeekerFunctionErrorMessage(error));
     if(data?.saved !== true) throw new Error(data?.error || 'Supabase did not confirm the report save.');
-    setPathSeekerSiteVisit27SaveStatus('saved');
     if(status) status.textContent = 'Report saved and confirmed.';
     window.toast36?.('Pathseeker 17 November site visit report saved.','success');
   }catch(saveErr){
     const message = saveErr?.message || 'Unknown Supabase error.';
     if(status) status.textContent = 'Report was not saved: ' + message;
-    setPathSeekerSiteVisit27SaveStatus('error');
     window.toast36?.('Report save failed: ' + message,'error');
   }
 }
@@ -5484,7 +5452,6 @@ setInterval(()=>{patchAdminCards41();const row=document.getElementById('psV36Lat
       '<p style="margin:6px 0 10px;line-height:1.6;font-size:13px;color:#2c3e50">The overall progress of the project was found to be very satisfactory. The structural work inspected during the visit, including the columns, beam shuttering, lift well and staircases, was satisfactory. The work is progressing well.</p>' +
       '<p style="margin-top:14px"><b>PHOTOGRAPHIC DOCUMENTATION</b></p>' +
       '<p style="margin:6px 0 10px;line-height:1.6;font-size:13px;color:#2c3e50">A few photographs were captured during the visit to document the ongoing construction progress and site conditions.</p>' +
-      '<p id="psSiteVisit28SaveStatus" role="status" style="font-size:12px;color:#31564a" aria-live="polite">Database save status will appear after staff publication.</p>' +
       '<div class="ps-v62-report-actions" style="margin-top:18px"><button class="btn outline" type="button" id="psV63DownloadReportDec20">Download 20 December Report</button></div>';
     visit.appendChild(reportDec20);
     document.getElementById('psV63DownloadReportDec20').onclick=function(){
@@ -5511,12 +5478,8 @@ setInterval(()=>{patchAdminCards41();const row=document.getElementById('psV36Lat
       '</ul>' +
       '<p style="margin-top:14px"><b>ENGINEER\'S REMARKS</b></p>' +
       '<p style="margin:6px 0 10px;line-height:1.6;font-size:13px;color:#2c3e50">The construction work observed during the visit was found to be satisfactory. The work was progressing properly, and everything was satisfactory up to the date of inspection.</p>' +
-      '<p id="psSiteVisit27SaveStatus" role="status" style="font-size:12px;color:#31564a" aria-live="polite">Database save status will appear after sign-in.</p>' +
       '<div class="ps-v62-report-actions" style="margin-top:18px"><button class="btn outline" type="button" id="psV63DownloadReportNov17">Download 17 November Report</button></div>';
     visit.appendChild(reportNov17);
-    if(window.pathSeekerSiteVisit27SaveStatus){
-      setPathSeekerSiteVisit27SaveStatus(window.pathSeekerSiteVisit27SaveStatus);
-    }
     document.getElementById('psV63DownloadReportNov17').onclick=function(){
       var reportText=window.pathSeekerSiteVisit27ReportText();
       var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([reportText],{type:'text/plain'}));a.download='RMA-Path-Seeker-Site-Visit-Report-2026-11-17.txt';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500);

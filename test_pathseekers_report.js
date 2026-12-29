@@ -110,9 +110,10 @@ assert(htmlContent.includes('Construction work up to a height of 8 feet had alre
 assert(htmlContent.includes('Column filling above the 8-foot level was in progress.'), 'Missing column-filling observation');
 assert(htmlContent.includes('everything was satisfactory up to the date of inspection.'), 'Missing engineer remarks');
 assert(htmlContent.includes('RMA-SV-PSIS-27'), 'Missing stable request ID for duplicate prevention');
-assert(htmlContent.includes('The report is shown here, but Supabase could not confirm the record.'), 'Failed database save must be visible in the report card');
-assert(htmlContent.includes('The report is shown here, but no matching saved Supabase record was found.'), 'Missing unsaved report state');
-assert(htmlContent.includes('Report verified in the Supabase site visit record.'), 'Report card must distinguish confirmed persistence');
+assert(!htmlContent.includes('Database save status will appear after sign-in.'), 'November report must not show a database status placeholder');
+assert(!htmlContent.includes('Database save status will appear after staff publication.'), 'December report must not show a publication status placeholder');
+assert(!htmlContent.includes('psSiteVisit27SaveStatus'), 'November report must not contain a save-status element');
+assert(!htmlContent.includes('psSiteVisit28SaveStatus'), 'December report must not contain a save-status element');
 assert(visit27Migration.includes('idx_bookings_psis_sv27_request_id'), 'Missing booking uniqueness index for Site Visit No. 27');
 assert(!visit27Migration.includes('site_visit_reports'), 'Visit migration must not reference site_visit_reports');
 assert((visit27Migration.match(/WHERE request_id = 'RMA-SV-PSIS-27'/g) || []).length === 1, 'Booking uniqueness index must be scoped to the stable visit 27 ID');
