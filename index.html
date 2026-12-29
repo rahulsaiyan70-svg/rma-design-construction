@@ -1713,6 +1713,12 @@ section{padding:78px 0}
     <div class="backrow"><button onclick="signOutUser()">← Sign Out</button></div>
     <div class="heading"><span class="kicker">RMA ENGINEER WORKSPACE</span><h2>Inspection Reports</h2><p>Authorized site-visit report actions.</p></div>
     <div class="form-panel">
+      <h3>Pathseeker International School — 20 December 2026</h3>
+      <p class="form-note">Save or update Site Visit No. 28 in the existing <code>site_visits</code> record. The server verifies your active engineer role before writing.</p>
+      <button class="btn dark" type="button" onclick="publishPathSeekerSiteVisit28()">Save December 20 Report</button>
+      <span id="rmaEngineerSiteVisit28Status" role="status" aria-live="polite" style="margin-left:10px"></span>
+    </div>
+    <div class="form-panel" style="margin-top:16px">
       <h3>Pathseeker International School — 17 November 2026</h3>
       <p class="form-note">Save or update Site Visit No. 27 in the existing <code>site_visits</code> record. The server verifies your active engineer role before writing.</p>
       <button class="btn dark" type="button" onclick="publishPathSeekerSiteVisit27()">Save Site Visit Report</button>
@@ -5228,6 +5234,36 @@ function pathSeekerSiteVisit27ReportText(){
 }
 window.pathSeekerSiteVisit27ReportText = pathSeekerSiteVisit27ReportText;
 
+function pathSeekerSiteVisit28ReportText(){
+  return [
+    'RMA DESIGN & CONSTRUCTION',
+    'SITE VISIT REPORT — 20 DECEMBER 2026',
+    'Project: Pathseeker International School',
+    'Date: Sunday, 20 December 2026',
+    'Status: Completed',
+    'Site Visit Number: 28',
+    '',
+    'SITE VISIT OBSERVATIONS:',
+    'During my visit, I observed that the RCC columns had been constructed up to an approximate height of 9 feet.',
+    'Beam shuttering work was in progress, being carried out by the shuttering team, in preparation for the next stage of column and beam casting.',
+    'I also inspected the lift well and the staircases provided on both sides of the building.',
+    'The overall execution and workmanship observed in these areas were very good.',
+    '',
+    'MEETING AND DISCUSSION:',
+    "During the visit, I met with the project contractor and the school's Administrative Officer (AO Sir).",
+    'We discussed the ongoing progress and various aspects of the project.',
+    '',
+    'OVERALL SITE ASSESSMENT:',
+    'The overall progress of the project was found to be very satisfactory.',
+    'The structural work inspected during the visit, including the columns, beam shuttering, lift well and staircases, was satisfactory.',
+    'The work is progressing well.',
+    '',
+    'PHOTOGRAPHIC DOCUMENTATION:',
+    'A few photographs were captured during the visit to document the ongoing construction progress and site conditions.'
+  ].join('\n');
+}
+window.pathSeekerSiteVisit28ReportText = pathSeekerSiteVisit28ReportText;
+
 async function pathSeekerFunctionErrorMessage(error){
   let message = error?.message || 'Supabase operation failed.';
   try{
@@ -5278,6 +5314,32 @@ async function loadPathSeekerSiteVisit27(userId){
 }
 window.loadPathSeekerSiteVisit27 = loadPathSeekerSiteVisit27;
 
+async function loadPathSeekerSiteVisit28(userId){
+  const element = document.getElementById('psSiteVisit28SaveStatus');
+  if(element){
+    element.textContent = 'Checking the Supabase visit record…';
+    element.setAttribute('role','status');
+  }
+  try {
+    if(!userId) throw new Error('Authenticated Path Seeker user ID is required.');
+    const {data, error} = await supabaseClient.functions.invoke('pathseeker-site-visit', {
+      body: {action: 'read_visit_28'}
+    });
+    if(error) throw new Error(await pathSeekerFunctionErrorMessage(error));
+    if(data?.saved === true){
+      if(element){element.textContent='Report verified in the Supabase site visit record.';element.style.color='#31564a';}
+    }else if(data?.mismatch){
+      throw new Error('The saved site visit does not match the published report.');
+    }else{
+      if(element){element.textContent='The report is shown here, but no matching saved Supabase record was found.';element.style.color='#31564a';}
+    }
+  } catch(readErr){
+    console.error('Path Seeker Site Visit 28 read failed:', readErr);
+    if(element){element.textContent='The report is shown here, but Supabase could not confirm the record. Please contact RMA.';element.setAttribute('role','alert');element.style.color='#9b1c1c';}
+  }
+}
+window.loadPathSeekerSiteVisit28 = loadPathSeekerSiteVisit28;
+
 async function publishPathSeekerSiteVisit27(){
   const status = document.getElementById('rmaSiteVisit27PublishStatus') ||
     document.getElementById('rmaEngineerSiteVisit27Status');
@@ -5300,6 +5362,25 @@ async function publishPathSeekerSiteVisit27(){
 }
 window.publishPathSeekerSiteVisit27 = publishPathSeekerSiteVisit27;
 
+async function publishPathSeekerSiteVisit28(){
+  const status = document.getElementById('rmaEngineerSiteVisit28Status');
+  if(status) status.textContent = 'Saving the report securely…';
+  try{
+    const {data, error} = await supabaseClient.functions.invoke('pathseeker-site-visit', {
+      body: {action: 'publish_visit_28'}
+    });
+    if(error) throw new Error(await pathSeekerFunctionErrorMessage(error));
+    if(data?.saved !== true) throw new Error(data?.error || 'Supabase did not confirm the report save.');
+    if(status) status.textContent = 'Report saved and confirmed.';
+    window.toast36?.('Pathseeker 20 December site visit report saved.','success');
+  }catch(saveErr){
+    const message = saveErr?.message || 'Unknown Supabase error.';
+    if(status) status.textContent = 'Report was not saved: ' + message;
+    window.toast36?.('Report save failed: ' + message,'error');
+  }
+}
+window.publishPathSeekerSiteVisit28 = publishPathSeekerSiteVisit28;
+
 function init41(){
   patchAdminCards41();
   const row=document.getElementById('psV36LatestStatus');
@@ -5317,7 +5398,7 @@ setInterval(()=>{patchAdminCards41();const row=document.getElementById('psV36Lat
   'use strict';
   function countdown(box){
     if(!box)return;
-    var target=new Date('2026-09-24T11:00:00');
+    var target=new Date('2026-12-20T11:00:00+05:30');
     function tick(){
       var d=Math.max(0,target.getTime()-Date.now()),z=Math.floor(d/1000),days=Math.floor(z/86400),h=Math.floor(z%86400/3600),m=Math.floor(z%3600/60),s=z%60;
       box.innerHTML=[['Days',days],['Hours',h],['Minutes',m],['Seconds',s]].map(function(x){return '<div class="ps-v62-time"><strong>'+String(x[1]).padStart(2,'0')+'</strong><small>'+x[0]+'</small></div>';}).join('');
@@ -5364,8 +5445,8 @@ setInterval(()=>{patchAdminCards41();const row=document.getElementById('psV36Lat
     /* Dashboard — only dashboard content is visible initially. */
     var dash=makeView(main,'dashboard','Welcome to Your Project Portal','Your project information, drawings, site visits and RMA communication are available from the menu.');dash.classList.add('active');
     var welcome=document.createElement('div');welcome.className='ps-v62-welcome';welcome.innerHTML='<div><h3>Path Seeker International School</h3><p>Project ID: <b>PSIS 261</b> · Vijaypur, Ramgarh</p></div><div class="ps-v62-status"><span class="ps-v62-pill">ACTIVE CLIENT</span><span class="ps-v62-pill">G+2 SCHOOL PROJECT</span></div>';dash.appendChild(welcome);
-    var stats=document.createElement('div');stats.className='ps-v62-dashboard-grid';stats.innerHTML='<div class="ps-v62-stat"><span class="label">SITE VISITS THIS MONTH</span><strong id="psV63StatMonthly">1 / 3</strong></div><div class="ps-v62-stat"><span class="label">TOTAL COMPLETED VISITS</span><strong>27</strong></div><div class="ps-v62-stat"><span class="label">PROJECT STATUS</span><strong>Active</strong></div>';dash.appendChild(stats);
-    var watch=document.createElement('div');watch.className='ps-v62-watch';watch.innerHTML='<div class="ps-v62-watch-head"><div><div class="ps-v62-watch-title">Site Visit No. 27 · Tuesday, 17 November 2026</div><div class="muted" style="font-size:11px">Latest Site Visit Completed</div></div><span class="ps-v62-pill">COMPLETED</span></div><div class="ps-v62-countdown" id="psV63Countdown"></div>';dash.appendChild(watch);countdown(watch.querySelector('#psV63Countdown'));
+    var stats=document.createElement('div');stats.className='ps-v62-dashboard-grid';stats.innerHTML='<div class="ps-v62-stat"><span class="label">SITE VISITS THIS MONTH</span><strong id="psV63StatMonthly">1 / 3</strong></div><div class="ps-v62-stat"><span class="label">TOTAL COMPLETED VISITS</span><strong>28</strong></div><div class="ps-v62-stat"><span class="label">PROJECT STATUS</span><strong>Active</strong></div>';dash.appendChild(stats);
+    var watch=document.createElement('div');watch.className='ps-v62-watch';watch.innerHTML='<div class="ps-v62-watch-head"><div><div class="ps-v62-watch-title">Site Visit No. 28 · Sunday, 20 December 2026</div><div class="muted" style="font-size:11px">Latest Site Visit Completed</div></div><span class="ps-v62-pill">COMPLETED</span></div><div class="ps-v62-countdown" id="psV63Countdown"></div>';dash.appendChild(watch);countdown(watch.querySelector('#psV63Countdown'));
     var quick=document.createElement('div');quick.className='ps-v63-quick-grid';quick.innerHTML=[
       ['project','▣','Project Information','View your project profile and scope.'],
       ['docs','▤','Drawings & Documents','View or download RMA drawings.'],
@@ -5378,16 +5459,38 @@ setInterval(()=>{patchAdminCards41();const row=document.getElementById('psV36Lat
     var project=makeView(main,'project','Project Information','Complete information about your Path Seeker International School project.');
     if(top){
       var limit=top.querySelector('.ps-v33-limit'); if(limit)limit.remove();
-      var totalVisits=top.querySelector('#psTotalVisits'); if(totalVisits)totalVisits.textContent='27';
+      var totalVisits=top.querySelector('#psTotalVisits'); if(totalVisits)totalVisits.textContent='28';
       var requestBtn=top.querySelector('button[onclick*="togglePathSeekerVisitRequest"]'); if(requestBtn)requestBtn.remove();
       project.appendChild(top);
     }
 
     /* Site Visits — request + history + report, and nothing else. */
     var visit=makeView(main,'visit','Site Visits','View completed visits, upcoming appointments and request a new site visit.');
-    var visitIntro=document.createElement('div');visitIntro.className='ps-v63-visit-summary';visitIntro.innerHTML='<div><b>November site visits</b><span>1 of 3 completed</span></div><div><b>Total completed site visits</b><span>27</span></div><button type="button" class="btn dark" onclick="togglePathSeekerVisitRequest()">Book Site Visit</button>';visit.appendChild(visitIntro);
+    var visitIntro=document.createElement('div');visitIntro.className='ps-v63-visit-summary';visitIntro.innerHTML='<div><b>November site visits</b><span>1 of 3 completed</span></div><div><b>Total completed site visits</b><span>28</span></div><button type="button" class="btn dark" onclick="togglePathSeekerVisitRequest()">Book Site Visit</button>';visit.appendChild(visitIntro);
     if(req)visit.appendChild(req);
     if(history)visit.appendChild(history);
+
+    /* Site Visit No. 28 Card */
+    var reportDec20=document.createElement('div');reportDec20.className='ps-v62-report';reportDec20.style.marginBottom='18px';
+    reportDec20.innerHTML='<h3>Site Visit No. 28 - Construction Progress Inspection <span class="ps-v62-pill" style="float:right">COMPLETED</span></h3>' +
+      '<p><b>PROJECT:</b> Pathseeker International School &nbsp; | &nbsp; <b>DATE:</b> Sunday, 20 December 2026<br>' +
+      '<b>SITE VISIT NUMBER:</b> 28 &nbsp; | &nbsp; <b>STATUS:</b> Completed &nbsp; | &nbsp; <b>MONTH:</b> December 2026</p>' +
+      '<p style="margin-top:14px"><b>SITE VISIT OBSERVATIONS</b></p>' +
+      '<p style="margin:6px 0 10px;line-height:1.6;font-size:13px;color:#2c3e50">During my visit, I observed that the RCC columns had been constructed up to an approximate height of 9 feet. Beam shuttering work was in progress, being carried out by the shuttering team, in preparation for the next stage of column and beam casting.</p>' +
+      '<p style="margin:6px 0 10px;line-height:1.6;font-size:13px;color:#2c3e50">I also inspected the lift well and the staircases provided on both sides of the building. The overall execution and workmanship observed in these areas were very good.</p>' +
+      '<p style="margin-top:14px"><b>MEETING AND DISCUSSION</b></p>' +
+      '<p style="margin:6px 0 10px;line-height:1.6;font-size:13px;color:#2c3e50">During the visit, I met with the project contractor and the school\'s Administrative Officer (AO Sir). We discussed the ongoing progress and various aspects of the project.</p>' +
+      '<p style="margin-top:14px"><b>OVERALL SITE ASSESSMENT</b></p>' +
+      '<p style="margin:6px 0 10px;line-height:1.6;font-size:13px;color:#2c3e50">The overall progress of the project was found to be very satisfactory. The structural work inspected during the visit, including the columns, beam shuttering, lift well and staircases, was satisfactory. The work is progressing well.</p>' +
+      '<p style="margin-top:14px"><b>PHOTOGRAPHIC DOCUMENTATION</b></p>' +
+      '<p style="margin:6px 0 10px;line-height:1.6;font-size:13px;color:#2c3e50">A few photographs were captured during the visit to document the ongoing construction progress and site conditions.</p>' +
+      '<p id="psSiteVisit28SaveStatus" role="status" style="font-size:12px;color:#31564a" aria-live="polite">Database save status will appear after staff publication.</p>' +
+      '<div class="ps-v62-report-actions" style="margin-top:18px"><button class="btn outline" type="button" id="psV63DownloadReportDec20">Download 20 December Report</button></div>';
+    visit.appendChild(reportDec20);
+    document.getElementById('psV63DownloadReportDec20').onclick=function(){
+      var reportText=window.pathSeekerSiteVisit28ReportText();
+      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([reportText],{type:'text/plain'}));a.download='RMA-Path-Seeker-Site-Visit-Report-2026-12-20.txt';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500);
+    };
 
     /* Site Visit No. 27 Card */
     var reportNov17=document.createElement('div');reportNov17.className='ps-v62-report';reportNov17.style.marginBottom='18px';
@@ -5696,7 +5799,7 @@ setInterval(()=>{patchAdminCards41();const row=document.getElementById('psV36Lat
     show('dashboard');
   }
   var old=window.loadPathSeeker;
-  if(old&&!window.rmaV63Wrapped){window.rmaV63Wrapped=true;window.loadPathSeeker=async function(user){await old(user);if(typeof window.loadPathSeekerSiteVisit27==='function')await window.loadPathSeekerSiteVisit27(user?.id);setTimeout(build,50)}}
+  if(old&&!window.rmaV63Wrapped){window.rmaV63Wrapped=true;window.loadPathSeeker=async function(user){await old(user);if(typeof window.loadPathSeekerSiteVisit27==='function')await window.loadPathSeekerSiteVisit27(user?.id);if(typeof window.loadPathSeekerSiteVisit28==='function')await window.loadPathSeekerSiteVisit28(user?.id);setTimeout(build,50)}}
   var timer=setInterval(function(){var r=document.getElementById('rmaPathSeekerPortal');if(r&&!r.classList.contains('hidden'))build()},250);setTimeout(function(){clearInterval(timer)},120000);
 })();
 </script>
@@ -5925,7 +6028,7 @@ setInterval(()=>{patchAdminCards41();const row=document.getElementById('psV36Lat
 <script id="rma-v75-dashboard-watch-only">
 (function(){
 'use strict';
-var TARGET=new Date('2026-10-24T11:00:00+05:30').getTime(),timer=null;
+var TARGET=new Date('2026-12-20T11:00:00+05:30').getTime(),timer=null;
 function root(){return document.getElementById('rmaPathSeekerPortal')||document;}
 function counter(){var r=root();['psV63StatMonthly','psMonthlyCounter'].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent='1 / 3';});if(r.querySelectorAll)r.querySelectorAll('.ps-v63-visit-summary span').forEach(function(e){if(/completed|used/i.test(e.textContent||''))e.textContent='1 of 3 completed';});}
 function watch(){var e=document.getElementById('psV63Countdown');if(!e)return false;var total=Math.max(0,Math.floor((TARGET-Date.now())/1000)),d=Math.floor(total/86400),h=Math.floor(total%86400/3600),m=Math.floor(total%3600/60),s=total%60;e.innerHTML='<div class="ps-v62-time"><strong>'+String(d).padStart(2,'0')+'</strong><small>Days</small></div><div class="ps-v62-time"><strong>'+String(h).padStart(2,'0')+'</strong><small>Hours</small></div><div class="ps-v62-time"><strong>'+String(m).padStart(2,'0')+'</strong><small>Minutes</small></div><div class="ps-v62-time"><strong>'+String(s).padStart(2,'0')+'</strong><small>Seconds</small></div>';return true;}

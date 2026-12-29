@@ -8,6 +8,7 @@ console.log('=== Starting Pathseekers School Site Visit Reports & Photo Array Is
 const htmlContent = fs.readFileSync('./index.html', 'utf8');
 const visit27Migration = fs.readFileSync('./supabase/migrations/20261119000000_pathseeker_visit_27_unique_ids.sql', 'utf8');
 const secureSiteVisitsMigration = fs.readFileSync('./supabase/migrations/20261120000000_secure_site_visits.sql', 'utf8');
+const visit28Migration = fs.readFileSync('./supabase/migrations/20261229000000_pathseeker_visit_28_unique_id.sql', 'utf8');
 const siteVisitFunction = fs.readFileSync('./supabase/functions/pathseeker-site-visit/index.ts', 'utf8');
 
 // 1. Verify 10 October Report Title & Metadata
@@ -139,6 +140,26 @@ assert(!/DROP POLICY|DISABLE ROW LEVEL SECURITY/i.test(secureSiteVisitsMigration
 assert(htmlContent.includes('psV63DownloadReportNov17'), 'Missing 17 November report download control');
 assert(htmlContent.includes('publishPathSeekerSiteVisit27'), 'Staff portal publish action is missing');
 console.log('✔ TEST 7c PASSED: Site Visit No. 27 content and persistence path verified.\n');
+
+// 7d. Verify the 20 December 2026 report remains separate from the 17 November report
+console.log('[TEST 7d] Verifying 20 December Site Visit No. 28...');
+assert(htmlContent.includes('Site Visit No. 28 - Construction Progress Inspection'), 'Missing Site Visit No. 28 report title');
+assert(htmlContent.includes('Sunday, 20 December 2026'), 'Missing December visit date');
+assert(htmlContent.includes('RCC columns had been constructed up to an approximate height of 9 feet'), 'Missing RCC column observation');
+assert(htmlContent.includes('Beam shuttering work was in progress'), 'Missing beam shuttering observation');
+assert(htmlContent.includes("Administrative Officer (AO Sir)"), 'Missing meeting participant text');
+assert(htmlContent.includes('The overall progress of the project was found to be very satisfactory'), 'Missing overall assessment');
+assert(htmlContent.includes('A few photographs were captured during the visit'), 'Missing photographic documentation');
+assert(htmlContent.includes('psV63DownloadReportDec20'), 'Missing 20 December report download control');
+assert(htmlContent.includes("body: {action: 'publish_visit_28'}"), 'Staff publish action for December visit is missing');
+assert(htmlContent.includes("body: {action: 'read_visit_28'}"), 'Client read action for December visit is missing');
+assert(siteVisitFunction.includes('REQUEST_ID_28'), 'Edge Function must support the December stable request ID');
+assert(siteVisitFunction.includes('REPORT_TEXT_28'), 'Edge Function must preserve the December report text');
+assert(visit28Migration.includes('idx_bookings_psis_sv28_request_id'), 'Missing booking uniqueness index for Site Visit No. 28');
+assert((visit28Migration.match(/WHERE request_id = 'RMA-SV-PSIS-28'/g) || []).length === 1, 'December booking uniqueness index must be scoped');
+assert(htmlContent.includes('TOTAL COMPLETED VISITS</span><strong>28</strong>'), 'December visit must update the total completed count');
+assert(htmlContent.includes('Tuesday, 17 November 2026'), 'November report must remain preserved');
+console.log('✔ TEST 7d PASSED: Site Visit No. 28 report verified and November report preserved.\n');
 
 // 8. Regression Test: Verify JS Photo Array Isolation Logic
 console.log('[TEST 8] Verifying Photo Array Isolation via Code Execution...');
